@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14213d"><title>DocuSafe – Personal Document Expiry Tracker</title>
+<style>
+:root{--bg:#f4f3fb;--cd:#fff;--tx:#14213d;--mu:#667089;--pr:#14213d;--on:#fff;--ac:#7c6ff0;--lv:#e9e6fb;--bd:#e3e0f3;--ok:#16a34a;--s30:#b7791f;--s7:#ea580c;--ex:#dc2626}
+[data-theme=dark]{--bg:#0b1226;--cd:#141d38;--tx:#eef0fa;--mu:#9aa3c0;--pr:#8f84ff;--on:#0b1226;--lv:#232c4f;--bd:#27315a;--s30:#f6c453}
+*{box-sizing:border-box;margin:0}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{max-width:980px;margin:auto;padding:16px 14px 90px}h1{font-size:1.5rem;color:var(--pr)}h2{font-size:1.05rem;margin:18px 0 8px}small,.mu{color:var(--mu)}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:10px;transition:transform .2s}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}@media(min-width:700px){.grid.g4{grid-template-columns:repeat(4,1fr)}.grid.g3{grid-template-columns:repeat(3,1fr)}}
+.stat b{display:block;font-size:1.8rem;line-height:1.1}.stat{border-left:5px solid var(--ac)}.stat.ok{border-color:var(--ok)}.stat.s7{border-color:var(--s7)}.stat.ex{border-color:var(--ex)}
+.btn{background:var(--pr);color:var(--on);border:0;border-radius:12px;padding:10px 16px;font-weight:600}.btn.sec{background:var(--lv);color:var(--tx)}.btn.dn{background:var(--ex);color:#fff}
+.bd{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.bd.ok{background:#16a34a22;color:var(--ok)}.bd.s30{background:#f59e0b22;color:var(--s30)}.bd.s7{background:#ea580c22;color:var(--s7)}.bd.s1,.bd.ex{background:#dc262622;color:var(--ex)}
+.doc{display:flex;gap:12px;align-items:center;cursor:pointer}.doc:hover{transform:translateY(-2px)}.ic{font-size:1.6rem;background:var(--lv);border-radius:14px;width:46px;height:46px;display:grid;place-items:center;flex:none}
+.gr{flex:1;min-width:0}.gr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r{text-align:right;display:flex;flex-direction:column;gap:2px;align-items:flex-end}
+.tool{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-bottom:12px}.tool input{grid-column:1/-1}@media(min-width:700px){.tool{grid-template-columns:2fr 1fr 1fr 1fr}.tool input{grid-column:auto}}
+input,select,textarea{width:100%;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px}label{display:block;font-weight:600;margin:10px 0 4px;font-size:.88rem}.err{color:var(--ex);font-size:.8rem;min-height:1em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--lv);border:0;border-radius:99px;padding:6px 12px}
+nav.bot{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--cd);border-top:1px solid var(--bd);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;background:none;border:0;padding:6px 2px;font-size:.7rem;color:var(--mu);border-radius:12px}nav button span{display:block;font-size:1.3rem}nav button.on{color:var(--pr);background:var(--lv);font-weight:700}
+nav.side{display:none}.fab{position:fixed;right:16px;bottom:84px;width:56px;height:56px;border-radius:50%;font-size:1.8rem;box-shadow:0 6px 18px #0004;z-index:6;padding:0}
+@media(min-width:800px){nav.bot{display:none}nav.side{display:flex;flex-direction:column;gap:4px;position:fixed;top:0;bottom:0;left:0;width:210px;background:var(--cd);border-right:1px solid var(--bd);padding:16px 10px}nav.side button{display:flex;gap:10px;align-items:center;text-align:left;font-size:.95rem;padding:10px}nav.side button span{font-size:1.1rem;display:inline}body{padding-left:210px}.fab{bottom:24px}main{padding-bottom:40px}}
+.logo{font-weight:800;font-size:1.25rem;color:var(--pr);padding:4px 10px 14px}
+dialog{border:0;border-radius:20px;background:var(--cd);color:var(--tx);width:min(94vw,520px);max-height:90vh;padding:18px}dialog::backdrop{background:#0008}
+.bar{height:12px;border-radius:6px;background:var(--lv);overflow:hidden;margin:3px 0 8px}.bar i{display:block;height:100%;background:var(--ac);border-radius:6px;transition:width .6s}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,30px);background:var(--pr);color:var(--on);padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;z-index:20;pointer-events:none;max-width:90vw}#toast.show{opacity:1;transform:translate(-50%,0)}
+.note{background:var(--lv);border-radius:14px;padding:12px;font-size:.88rem;margin-bottom:10px}.empty{text-align:center;padding:36px 10px}.empty div{font-size:3rem}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}svg text{fill:var(--mu);font-size:10px}
+</style></head><body>
+<nav class="side" id="side" aria-label="Main"></nav>
+<main id="app"></main>
+<button class="btn fab" onclick="openForm()" aria-label="Add document">+</button>
+<nav class="bot" id="bot" aria-label="Main"></nav>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),K='docusafe_v1';
+const CATS={Identity:'🪪',Education:'🎓',Travel:'✈️',Banking:'🏦',Employment:'💼',Vehicle:'🚗',Medical:'🩺',Other:'📁'};
+const NAV=[['dash','🏠','Home'],['docs','📄','Documents'],['rem','🔔','Reminders'],['cats','🗂️','Categories'],['rep','📊','Reports'],['set','⚙️','Settings'],['help','❓','Help']];
+const BOT=['dash','docs','rem','rep','set'];
+let S=load(),V='dash',CV='',F={q:'',c:'',s:'',o:'exp'};
+function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.docs)return d}catch(e){}
+ const o=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+ const m=(n,c,a,e)=>({id:'d'+n,name:n,cat:c,issue:o(-900),expiry:o(e),desc:'Sample document',auth:a,notes:'',demo:true});
+ return{docs:[m('Driving Licence','Identity','RTO',-5),m('Passport (sample)','Travel','Passport Office',1),m('Vehicle Insurance','Vehicle','Insurer',6),m('Health Insurance','Medical','Insurer',24),m('Degree Certificate','Education','University',2000),m('Work Contract','Employment','Employer',210)],act:[{t:Date.now(),m:'Demo documents added'}],set:{theme:'light',d1:30,d2:7,notify:false,name:''}}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Could not save: browser storage unavailable')}}
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const dl=d=>Math.round((pd(d.expiry)-today())/864e5);
+const fmt=s=>pd(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+function st(d){const n=dl(d),a=S.set.d2,b=S.set.d1;if(n<0)return['ex','Expired'];if(n==0)return['s1','Expires today'];if(n==1)return['s1','Expiring tomorrow'];if(n<=a)return['s7','Expiring in '+a+' days'];if(n<=b)return['s30','Expiring in '+b+' days'];return['ok','Valid']}
+const rem=d=>{const n=dl(d);return n<0?Math.abs(n)+' days ago':n==0?'Today':n+' day'+(n>1?'s':'')+' left'};
+function log(m){S.act.unshift({t:Date.now(),m});S.act=S.act.slice(0,30)}
+function toast(m){const t=$('#toast');t.textContent=m;t.className='show';clearTimeout(t._t);t._t=setTimeout(()=>t.className='',2600)}
+function go(v){V=v;CV='';render();scrollTo(0,0)}
+function cnt(){const a=S.docs;return{t:a.length,ex:a.filter(d=>dl(d)<0).length,soon:a.filter(d=>{const n=dl(d);return n>=0&&n<=S.set.d1}).length,ok:a.filter(d=>dl(d)>S.set.d1).length}}
+const card=d=>{const[c,l]=st(d);return`<div class="card doc" tabindex="0" role="button" onclick="view('${d.id}')" onkeydown="if(event.key=='Enter')view('${d.id}')"><div class="ic">${CATS[d.cat]}</div><div class="gr"><b>${esc(d.name)}</b><small>${d.cat} · ${fmt(d.expiry)}</small></div><div class="r"><span class="bd ${c}">${l}</span><small>${rem(d)}</small></div></div>`};
+const empty=`<div class="card empty"><div>📭</div><h2>No documents yet</h2><p class="mu">Add your first document to start tracking expiry dates.</p><br><button class="btn" onclick="openForm()">Add document</button></div>`;
+function render(){
+ $('#side').innerHTML='<div class="logo">🛡️ DocuSafe</div>'+NAV.map(n=>`<button class="${V==n[0]?'on':''}" onclick="go('${n[0]}')"><span>${n[1]}</span>${n[2]}</button>`).join('');
+ $('#bot').innerHTML=NAV.filter(n=>BOT.includes(n[0])).map(n=>`<button class="${V==n[0]?'on':''}" onclick="go('${n[0]}')" aria-label="${n[2]}"><span>${n[1]}</span>${n[2]}</button>`).join('');
+ document.documentElement.dataset.theme=S.set.theme;
+ $('#app').innerHTML=({dash,docs,rem:remV,cats,rep,set,help})[V]();if(V=='docs')list();
+}
+function dash(){const c=cnt(),up=S.docs.filter(d=>dl(d)>=0).sort((a,b)=>dl(a)-dl(b)).slice(0,5);
+ return`<h1>${S.set.name?'Hi, '+esc(S.set.name)+' 👋':'DocuSafe'}</h1><p class="mu">Never miss a document renewal.</p><br>
+ ${S.docs.some(d=>d.demo)?`<div class="note">Showing sample documents. <button class="chip" onclick="rmDemo()">Remove samples</button></div>`:''}
+ <div class="grid g4"><div class="card stat"><small>Total</small><b>${c.t}</b></div><div class="card stat ok"><small>Valid</small><b>${c.ok}</b></div><div class="card stat s7"><small>Expiring soon</small><b>${c.soon}</b></div><div class="card stat ex"><small>Expired</small><b>${c.ex}</b></div></div>
+ <button class="btn" onclick="openForm()">+ Quick add document</button>
+ <h2>Categories</h2><div class="chips">${Object.keys(CATS).map(k=>`<button class="chip" onclick="go('cats');CV='${k}';render()">${CATS[k]} ${k} <b>${S.docs.filter(d=>d.cat==k).length}</b></button>`).join('')}</div>
+ <h2>Upcoming expiries</h2>${up.length?up.map(card).join(''):empty}
+ <h2>Recent activity</h2><div class="card">${S.act.slice(0,6).map(a=>`<div>• ${esc(a.m)} <small>${new Date(a.t).toLocaleString()}</small></div>`).join('')||'<span class="mu">No activity yet.</span>'}</div>`}
+function docs(){return`<h1>Documents</h1><br><div class="tool"><input id="q" type="search" placeholder="Search documents…" aria-label="Search" value="${esc(F.q)}" oninput="F.q=this.value;list()">
+ <select aria-label="Category" onchange="F.c=this.value;list()"><option value="">All categories</option>${Object.keys(CATS).map(k=>`<option ${F.c==k?'selected':''}>${k}</option>`).join('')}</select>
+ <select aria-label="Status" onchange="F.s=this.value;list()">${[['','All status'],['ok','Valid'],['soon','Expiring soon'],['ex','Expired']].map(o=>`<option value="${o[0]}" ${F.s==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+ <select aria-label="Sort" onchange="F.o=this.value;list()">${[['exp','Expiry: soonest'],['expd','Expiry: latest'],['an','Name A–Z'],['zn','Name Z–A']].map(o=>`<option value="${o[0]}" ${F.o==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div><div id="list"></div>`}
+function filt(base){let a=base.filter(d=>(!F.c||d.cat==F.c)&&(!F.q||(d.name+d.desc+d.auth+d.notes).toLowerCase().includes(F.q.toLowerCase())));
+ if(F.s)a=a.filter(d=>{const n=dl(d);return F.s=='ex'?n<0:F.s=='soon'?n>=0&&n<=S.set.d1:n>S.set.d1});
+ const o=F.o;return a.sort((x,y)=>o=='exp'?dl(x)-dl(y):o=='expd'?dl(y)-dl(x):o=='an'?x.name.localeCompare(y.name):y.name.localeCompare(x.name))}
+function list(){const e=$('#list');if(!e)return;if(!S.docs.length){e.innerHTML=empty;return}const a=filt(S.docs);e.innerHTML=a.length?a.map(card).join(''):'<div class="card empty"><div>🔍</div><p>No documents match your filters.</p></div>'}
+function remV(){const a=S.docs,A=a.filter(d=>{const n=dl(d);return n>=0&&n<=S.set.d2}),B=a.filter(d=>{const n=dl(d);return n>S.set.d2&&n<=S.set.d1}),X=a.filter(d=>dl(d)<0),U=a.filter(d=>dl(d)>S.set.d1).sort((x,y)=>dl(x)-dl(y)).slice(0,5);
+ const sec=(t,l)=>`<h2>${t} (${l.length})</h2>${l.length?l.sort((x,y)=>dl(x)-dl(y)).map(card).join(''):'<p class="mu">Nothing here 🎉</p>'}`;
+ return`<h1>Reminder Centre</h1><br><div class="note"><b>Browser notifications</b><br>${'Notification'in window?'Status: '+Notification.permission+'. ':'Not supported in this browser. '}Reminders are checked only when DocuSafe is open. Automatic reminders <b>may not work when the website is closed or offline</b>, so open the app regularly.<div class="row"><button class="btn" onclick="enableN()">Enable notifications</button><button class="btn sec" onclick="notifyNow(true)">Check now</button></div></div>
+ ${sec('Within '+S.set.d2+' days',A)}${sec('Within '+S.set.d1+' days',B)}${sec('Already expired',X)}${sec('Upcoming later',U)}`}
+function cats(){if(CV){const a=S.docs.filter(d=>d.cat==CV).sort((x,y)=>dl(x)-dl(y));return`<button class="chip" onclick="CV='';render()">← All categories</button><h1 style="margin-top:10px">${CATS[CV]} ${CV}</h1><br>${a.length?a.map(card).join(''):'<div class="card empty"><p>No documents in this category.</p></div>'}`}
+ return`<h1>Categories</h1><br><div class="grid g3">${Object.keys(CATS).map(k=>{const a=S.docs.filter(d=>d.cat==k);return`<button class="card" style="text-align:left" onclick="CV='${k}';render()"><div style="font-size:2rem">${CATS[k]}</div><b>${k}</b><br><small>${a.length} document${a.length==1?'':'s'}${a.filter(d=>dl(d)<0).length?' · '+a.filter(d=>dl(d)<0).length+' expired':''}</small></button>`}).join('')}</div>`}
+function rep(){const c=cnt();if(!c.t)return'<h1>Reports</h1><br>'+empty;const mx=Math.max(1,...Object.keys(CATS).map(k=>S.docs.filter(d=>d.cat==k).length));
+ const val=c.t-c.ex,C=2*Math.PI*40,vl=C*val/c.t;
+ const M=[];for(let i=0;i<12;i++){const d=new Date(today().getFullYear(),today().getMonth()+i,1);M.push({l:d.toLocaleString(undefined,{month:'short'}),n:S.docs.filter(x=>{const e=pd(x.expiry);return e.getMonth()==d.getMonth()&&e.getFullYear()==d.getFullYear()}).length})}
+ const mm=Math.max(1,...M.map(m=>m.n));
+ return`<h1>Reports</h1><h2>Documents by category</h2><div class="card">${Object.keys(CATS).map(k=>{const n=S.docs.filter(d=>d.cat==k).length;return`<div>${CATS[k]} ${k} <b>${n}</b></div><div class="bar"><i style="width:${n/mx*100}%"></i></div>`}).join('')}</div>
+ <h2>Valid vs expired</h2><div class="card" style="display:flex;align-items:center;gap:20px"><svg width="120" height="120" viewBox="0 0 100 100" role="img" aria-label="Valid ${val}, expired ${c.ex}"><circle cx="50" cy="50" r="40" fill="none" stroke="#dc2626" stroke-width="14"/><circle cx="50" cy="50" r="40" fill="none" stroke="#16a34a" stroke-width="14" stroke-dasharray="${vl} ${C}" transform="rotate(-90 50 50)"/></svg><div><div style="color:var(--ok)">● Valid: <b>${val}</b></div><div style="color:var(--ex)">● Expired: <b>${c.ex}</b></div></div></div>
+ <h2>Expiries – next 12 months</h2><div class="card"><svg viewBox="0 0 240 110" width="100%" role="img" aria-label="Monthly expiry chart">${M.map((m,i)=>{const h=m.n/mm*70;return`<rect x="${i*20+4}" y="${85-h}" width="14" height="${h}" rx="3" fill="#7c6ff0"/><text x="${i*20+11}" y="98" text-anchor="middle">${m.l}</text>${m.n?`<text x="${i*20+11}" y="${80-h}" text-anchor="middle">${m.n}</text>`:''}`}).join('')}</svg></div>`}
+function set(){const s=S.set;return`<h1>Settings</h1><div class="card"><label for="nm">Your name</label><input id="nm" value="${esc(s.name)}" maxlength="30" onchange="S.set.name=this.value.trim();save();toast('Profile saved')">
+ <label for="th">Theme</label><select id="th" onchange="S.set.theme=this.value;save();render()"><option value="light" ${s.theme=='light'?'selected':''}>Light</option><option value="dark" ${s.theme=='dark'?'selected':''}>Dark</option></select>
+ <label for="d1">Remind me (days before expiry – early warning)</label><input id="d1" type="number" min="2" max="365" value="${s.d1}" onchange="setD()"><label for="d2">Urgent warning (days before expiry)</label><input id="d2" type="number" min="1" max="60" value="${s.d2}" onchange="setD()">
+ <label><input type="checkbox" style="width:auto" ${s.notify?'checked':''} onchange="S.set.notify=this.checked;save();if(this.checked)enableN()"> Notify me when the app opens</label></div>
+ <h2>Data</h2><div class="card"><div class="row"><button class="btn" onclick="exp()">Export backup</button><button class="btn sec" onclick="$('#imp').click()">Import backup</button></div><input id="imp" type="file" accept=".json,application/json" hidden onchange="imp(this.files[0])">
+ <div class="row"><button class="btn sec" onclick="addDemo()">Add sample documents</button><button class="btn dn" onclick="clr()">Clear all data</button></div></div>
+ <div class="note">🔒 <b>Privacy:</b> everything stays in this browser. Nothing is sent to any server. Browser storage is <b>not encrypted</b> – never store Aadhaar, passport or bank account numbers, or document images. Save only names and dates.</div>
+ <div class="row"><button class="btn sec" onclick="go('cats')">Categories</button><button class="btn sec" onclick="go('help')">Help &amp; About</button></div>`}
+function help(){return`<h1>Help &amp; About</h1><br><div class="card"><b>DocuSafe 1.0</b> – a private, offline tracker for document expiry dates.<ul style="padding-left:20px;margin-top:8px"><li>Tap <b>+</b> to add a document with its issue and expiry dates.</li><li>Status updates automatically from today’s date.</li><li>Use Reminders to see what needs renewal; Reports for charts.</li><li>Back up regularly with Settings → Export backup. Clearing browser data erases DocuSafe data.</li><li>Data is per-browser: Chrome and another browser won’t share it.</li></ul></div><div class="note">Store only document names and dates – never ID numbers or scans.</div>`}
+function setD(){let a=+$('#d1').value,b=+$('#d2').value;if(!(a>b&&b>=1)){toast('Early warning must be larger than urgent warning');render();return}S.set.d1=a;S.set.d2=b;save();toast('Reminder preferences saved')}
+function openD(h){const d=$('#dlg');d.innerHTML=h;d.showModal()}const closeD=()=>$('#dlg').close();
+function view(id){const d=S.docs.find(x=>x.id==id);if(!d)return;const[c,l]=st(d);
+ openD(`<h2 style="margin:0">${CATS[d.cat]} ${esc(d.name)}</h2><p><span class="bd ${c}">${l}</span> <small>${rem(d)}</small></p><p><b>Category:</b> ${d.cat}<br><b>Issued:</b> ${d.issue?fmt(d.issue):'—'}<br><b>Expires:</b> ${fmt(d.expiry)}<br><b>Authority:</b> ${esc(d.auth)||'—'}</p><p><b>Description:</b> ${esc(d.desc)||'—'}</p><p><b>Notes:</b> ${esc(d.notes)||'—'}</p><div class="row"><button class="btn" onclick="openForm('${id}')">Edit</button><button class="btn dn" onclick="del('${id}')">Delete</button><button class="btn sec" onclick="closeD()">Close</button></div>`)}
+function openForm(id){const d=S.docs.find(x=>x.id==id)||{};
+ openD(`<h2 style="margin:0">${id?'Edit':'Add'} document</h2><form id="f" novalidate onsubmit="return sv(event,'${id||''}')"><label for="fn">Document name *</label><input id="fn" maxlength="80" value="${esc(d.name)}"><div class="err" id="e1"></div>
+ <label for="fc">Category *</label><select id="fc">${Object.keys(CATS).map(k=>`<option ${d.cat==k?'selected':''}>${k}</option>`).join('')}</select>
+ <label for="fi">Issue date</label><input id="fi" type="date" value="${d.issue||''}"><label for="fe">Expiry date *</label><input id="fe" type="date" value="${d.expiry||''}"><div class="err" id="e2"></div>
+ <label for="fd">Description</label><input id="fd" maxlength="120" value="${esc(d.desc)}"><label for="fa">Issuing authority</label><input id="fa" maxlength="80" value="${esc(d.auth)}"><label for="fo">Notes (optional)</label><textarea id="fo" rows="2" maxlength="300">${esc(d.notes)}</textarea>
+ <p class="mu" style="font-size:.78rem">Don’t enter ID numbers or account numbers.</p><div class="row"><button class="btn">Save document</button><button type="button" class="btn sec" onclick="closeD()">Cancel</button></div></form>`)}
+function sv(e,id){e.preventDefault();const g=x=>$('#'+x).value.trim(),n=g('fn'),i=g('fi'),x=g('fe');let ok=1;$('#e1').textContent=$('#e2').textContent='';
+ if(!n){$('#e1').textContent='Enter a document name.';ok=0}
+ if(!x){$('#e2').textContent='Choose an expiry date.';ok=0}else if(isNaN(pd(x))||x.length!=10||+x.slice(0,4)<1900||+x.slice(0,4)>2200){$('#e2').textContent='Enter a valid expiry date.';ok=0}else if(i&&x<i){$('#e2').textContent='Expiry date cannot be before the issue date.';ok=0}
+ if(!ok)return false;const o={name:n,cat:g('fc'),issue:i,expiry:x,desc:g('fd'),auth:g('fa'),notes:g('fo')};
+ if(id){Object.assign(S.docs.find(d=>d.id==id),o,{demo:false});log('Updated '+n)}else{S.docs.push({id:'d'+Date.now()+Math.random().toString(36).slice(2,6),...o});log('Added '+n)}
+ save();closeD();render();toast(id?'Document updated':'Document added');return false}
+function ask(m,fn){openD(`<h2 style="margin:0">Are you sure?</h2><p>${m}</p><div class="row"><button class="btn dn" id="yes">Yes, continue</button><button class="btn sec" onclick="closeD()">Cancel</button></div>`);$('#yes').onclick=()=>{closeD();fn()}}
+function del(id){const d=S.docs.find(x=>x.id==id);ask('Delete “'+esc(d.name)+'”? This can’t be undone.',()=>{S.docs=S.docs.filter(x=>x.id!=id);log('Deleted '+d.name);save();render();toast('Document deleted')})}
+function rmDemo(){S.docs=S.docs.filter(d=>!d.demo);log('Sample documents removed');save();render();toast('Samples removed')}
+function addDemo(){const o=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+ [['Sample Passport','Travel',20],['Sample Insurance','Vehicle',3],['Sample Licence','Identity',-10]].forEach((a,i)=>S.docs.push({id:'s'+Date.now()+i,name:a[0],cat:a[1],issue:'',expiry:o(a[2]),desc:'Sample',auth:'',notes:'',demo:true}));log('Sample documents added');save();toast('Samples added')}
+function exp(){const b=new Blob([JSON.stringify({app:'DocuSafe',v:1,data:S},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='DocuSafe-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup exported')}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result),d=j.data||j;if(!Array.isArray(d.docs)||d.docs.some(x=>!x.name||!x.expiry||isNaN(pd(x.expiry))))throw 0;
+ ask('Replace current data with this backup ('+d.docs.length+' documents)?',()=>{S={docs:d.docs.map(x=>({id:x.id||'i'+Math.random().toString(36).slice(2),name:String(x.name),cat:CATS[x.cat]?x.cat:'Other',issue:x.issue||'',expiry:x.expiry,desc:x.desc||'',auth:x.auth||'',notes:x.notes||'',demo:!!x.demo})),act:d.act||[],set:Object.assign({theme:'light',d1:30,d2:7,notify:false,name:''},d.set)};log('Backup imported');save();render();toast('Backup imported')})}catch(e){toast('Invalid backup file')}};r.readAsText(f);$('#imp').value=''}
+function clr(){ask('This permanently deletes all documents, activity and settings from this browser.',()=>{localStorage.removeItem(K);S={docs:[],act:[],set:{theme:S.set.theme,d1:30,d2:7,notify:false,name:''}};save();render();toast('All data cleared')})}
+async function enableN(){if(!('Notification'in window))return toast('Notifications not supported here');const p=await Notification.requestPermission();S.set.notify=p=='granted';save();toast(p=='granted'?'Notifications enabled':'Permission not granted');render();if(p=='granted')notifyNow(true)}
+function notifyNow(f){const n=S.docs.filter(d=>dl(d)<=S.set.d1).length,k=today().toDateString();if(!f&&(!S.set.notify||S.set.last==k||!n))return;
+ const m=n?n+' document'+(n>1?'s need':' needs')+' attention':'All documents are in good shape';let sent=0;
+ if('Notification'in window&&Notification.permission=='granted'){try{new Notification('DocuSafe',{body:m});sent=1}catch(e){}}
+ if(!sent&&f)toast(m);if(!f){S.set.last=k;save();if(!sent)toast(m)}}
+render();save();notifyNow();document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();notifyNow()}});
+</script></body></html>
